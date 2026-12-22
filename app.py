@@ -63,6 +63,12 @@ st.title("PolicyEngine Computation Tree Explainer")
 st.write(
     "This app summarizes the computation tree for a PolicyEngine US variable with Claude Sonnet 5.5."
 )
+st.info(
+    "When you press **Calculate and Explain**, this app sends the steps of the calculation "
+    "to Anthropic, the company that makes Claude, to write the explanation. The steps can "
+    "show the age, income, state, marital status and number of children you enter. "
+    "Made-up answers work just as well."
+)
 
 # Input fields
 age = st.number_input("Your age", min_value=0, max_value=120, value=40)
@@ -149,7 +155,6 @@ if st.button("Calculate and Explain"):
     log = simulation.tracer.computation_log
     log_lines = log.lines(aggregate=False, max_depth=4)
     log_str = "\n".join(log_lines)
-    print(log_str)
 
     # Get explanation from Claude
     explanation = get_explanation(variable, value, log_str)
