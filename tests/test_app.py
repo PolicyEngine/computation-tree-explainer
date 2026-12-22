@@ -22,6 +22,7 @@ class ExplanationTests(unittest.TestCase):
         streamlit.secrets = {"ANTHROPIC_API_KEY": "offline-test"}
         streamlit.title = Mock()
         streamlit.write = Mock()
+        streamlit.info = Mock()
         streamlit.number_input = lambda label, **kwargs: kwargs["value"]
         streamlit.text_input = lambda label, **kwargs: kwargs["value"]
         streamlit.selectbox = lambda label, options: options[0]
@@ -45,9 +46,14 @@ class ExplanationTests(unittest.TestCase):
         ):
             app = runpy.run_path(str(APP_PATH))
         self.get_explanation = app["get_explanation"]
+        self.notice = streamlit.info
 
     def explain(self):
         return self.get_explanation("snap", 200, "snap = 200")
+
+    def test_page_says_what_goes_to_anthropic(self):
+        self.notice.assert_called_once()
+        self.assertIn("to Anthropic", self.notice.call_args.args[0])
 
     def test_reads_all_text_after_thinking(self):
         self.client.messages.create.return_value = SimpleNamespace(
